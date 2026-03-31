@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Javas Elite v8.7 (ULTIMATE REPAIR) 👑</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+
+<style>
+  :root { 
+    --bg: #03060a; 
+    --card-bg: rgba(10, 15, 25, 0.95); 
+    --border: rgba(0, 242, 254, 0.2); 
+    --text: #f0f8ff; 
+    --muted: #738a9c; 
+    --neon-main: #00f2fe; 
+    --neon-sec: #4facfe; 
+    --accent-fail: #ff3c3c; 
+    --accent-success: #00ff88; 
+    --glow: rgba(0, 242, 254, 0.25); 
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+  body { 
+    background: var(--bg); 
+    color: var(--text); 
+    font-family: 'Space Grotesk', sans-serif; 
+    min-height: 100vh; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    overflow-x: hidden; 
+  }
+  
+  /* SPLASH SCREEN */
+  #splash-screen { 
+    position:fixed; inset:0; background:#000; z-index:9999; 
+    display:flex; flex-direction:column; align-items:center; justify-content:center; 
+  }
+  .logo-loading { font-size:2.5rem; font-weight:700; color:#fff; text-shadow: 0 0 15px var(--neon-main); animation: glitch 1.5s infinite; }
+  @keyframes glitch { 0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); } 40% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
+  
+  .app { position: relative; z-index: 1; width: 100%; max-width: 450px; padding: 15px; }
+  .screen { display: none; opacity: 0; transform: translateY(15px); transition: 0.4s ease-out; }
+  .screen.active { display: block; opacity: 1; transform: translateY(0); }
+
+  .card { 
+    background: var(--card-bg); 
+    border: 1px solid var(--border); 
+    border-radius: 24px; 
+    padding: 25px; 
+    text-align: center; 
+    backdrop-filter: blur(20px); 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+  }
+
+  input, select, textarea { 
+    width: 100%; background: rgba(0,0,0,0.5); 
+    border: 1px solid var(--border); color: #fff; 
+    padding: 16px; border-radius: 14px; margin-bottom: 12px; font-size: 1rem;
+  }
+  
+  .btn { 
+    width: 100%; padding: 16px; border-radius: 14px; border: none; 
+    font-weight: 700; cursor: pointer; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .btn-main { background: linear-gradient(135deg, var(--neon-sec), var(--neon-main)); color: #000; }
+  .btn-sub { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); }
+  .btn-sub:hover { background: var(--glow); border-color: var(--neon-main); }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .menu-tile { 
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border); 
+    border-radius: 18px; padding: 18px; text-align: left; cursor: pointer; 
+    min-height: 100px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .menu-tile:hover { border-color: var(--neon-main); background: var(--glow); transform: translateY(-3px); }
+  
+  /* AI CHATBOX */
+  .ai-box { 
+    background: rgba(0,0,0,0.6); border-radius: 16px; height: 320px; 
+    padding: 15px; overflow-y: auto; display: flex; flex-direction: column; 
+    gap: 12px; margin-bottom: 15px; border: 1px solid var(--border); text-align: left;
+  }
+  .ai-msg { padding: 12px; border-radius: 12px; font-size: 0.9rem; line-height: 1.5; max-width: 85%; word-wrap: break-word; }
+  .user-m { background: var(--neon-main); color: #000; align-self: flex-end; }
+  .bot-m { background: rgba(255,255,255,0.1); align-self: flex-start; border-left: 3px solid var(--neon-main); }
+
+  /* KALKULATOR UI */
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .calc-btn { 
+    padding: 20px 0; background: rgba(255,255,255,0.05); border: 1px solid var(--border); 
+    color: #fff; border-radius: 12px; font-size: 1.2rem; font-family: 'Fira Code'; cursor: pointer;
+  }
+  .calc-btn.op { color: var(--neon-main); background: rgba(0, 242, 254, 0.1); }
+  #calc-display { 
+    width: 100%; background: #000; color: var(--neon-main); text-align: right; 
+    font-size: 2rem; padding: 20px; border-radius: 12px; margin-bottom: 15px; font-family: 'Fira Code';
+  }
+
+  /* GAME PAD */
+  .d-pad { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; justify-content: center; margin-top: 15px; }
+  .pad-btn { 
+    background: rgba(255,255,255,0.1); border: 1px solid var(--border); 
+    color: #fff; padding: 18px; border-radius: 12px; cursor: pointer; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="splash-screen">
+  <div class="logo-loading">JAVAS<span>.OS</span></div>
+  <div style="width:180px; height:3px; background:rgba(255,255,255,0.1); margin-top:25px; border-radius:10px; overflow:hidden;">
+    <div id="load-bar" style="width:0%; height:100%; background:var(--neon-main); box-shadow: 0 0 10px var(--neon-main);"></div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="screen" id="scr-login">
+    <div class="card">
+      <h2 style="letter-spacing: 2px;">JAVAS<span>.OS</span></h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:20px;">V8.7 ULTIMATE STABLE 🟢</p>
+      <input type="text" id="u" placeholder="Username">
+      <input type="password" id="p" placeholder="Password">
+      <button class="btn btn-main" onclick="sLogin()">LOGIN AGENT</button>
+      <button class="btn btn-sub" onclick="sReg()">REGISTER</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-menu">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:15px;">
+        <div style="text-align:left;">
+          <p style="font-size:0.7rem; color:var(--muted);">WELCOME BACK,</p>
+          <p><b id="u-disp" style="text-transform:uppercase; color:var(--neon-main);">...</b> <span id="r-disp" style="font-size:0.6rem; border:1px solid gold; color:gold; padding:2px 4px; border-radius:4px;">MEMBER</span></p>
+        </div>
+        <div id="clock" style="font-family:'Fira Code'; font-size:0.9rem; color:var(--neon-sec);">00:00:00</div>
+      </div>
+      
+      <div class="menu-grid">
+        <div class="menu-tile" style="grid-column:span 2; border-color:var(--neon-main); background:rgba(0,242,254,0.05);" onclick="nav('scr-ai')">
+          <div style="font-size:1.5rem;">🤖</div><div>JAVAS ULTRA AI</div>
+        </div>
+        <div class="menu-tile" onclick="nav('scr-network'); initNet();">
+          <div style="font-size:1.5rem;">🌐</div><div>Network Scan</div>
+        </div>
+        <div class="menu-tile" onclick="nav('scr-terminal');">
+          <div style="font-size:1.5rem;">💻</div><div>Terminal</div>
+        </div>
+        <div class="menu-tile" onclick="nav('scr-calc')">
+          <div style="font-size:1.5rem;">🧮</div><div>Calculator</div>
+        </div>
+        <div class="menu-tile" onclick="nav('scr-tiktok')">
+          <div style="font-size:1.5rem;">📥</div><div>TikTok DL</div>
+        </div>
+        <div class="menu-tile" onclick="nav('scr-quiz'); startQuiz();">
+          <div style="font-size:1.5rem;">🧠</div><div>Brain Quiz</div>
+        </div>
+        <div class="menu-tile" onclick="nav('scr-arcade')">
+          <div style="font-size:1.5rem;">🕹️</div><div>Arcade HUB</div>
+        </div>
+        <div class="menu-tile" style="grid-column:span 2; border-color:gold;" onclick="nav('scr-vip'); cekSaldo();">
+          <div style="text-align:center; width:100%;">👑 VIP LOUNGE</div>
+        </div>
+      </div>
+      <button class="btn btn-sub" style="border:none; color:var(--accent-fail);" onclick="location.reload()">TERMINATE SYSTEM</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-ai">
+    <div class="card">
+      <h3>🤖 JAVAS ULTRA AI</h3>
+      <div id="chat" class="ai-box">
+        <div class="ai-msg bot-m">Halo bos! Javas AI v8.7 aktif. Ada yang bisa gue bantu?</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="ai-in" placeholder="Tanya apa aja..." style="margin:0;">
+        <button class="btn btn-main" style="width:60px; margin:0;" id="ai-btn" onclick="askAI()">🚀</button>
+      </div>
+      <button class="btn btn-sub" style="margin-top:15px;" onclick="nav('scr-menu')">BACK TO HOME</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-calc">
+    <div class="card">
+      <h3>🧮 CALCULATOR</h3>
+      <div id="calc-display">0</div>
+      <div class="calc-grid">
+        <button class="calc-btn op" onclick="calc('C')">C</button>
+        <button class="calc-btn op" onclick="calc('DEL')">DEL</button>
+        <button class="calc-btn op" onclick="calc('%')">%</button>
+        <button class="calc-btn op" onclick="calc('/')">/</button>
+        <button class="calc-btn" onclick="calc('7')">7</button>
+        <button class="calc-btn" onclick="calc('8')">8</button>
+        <button class="calc-btn" onclick="calc('9')">9</button>
+        <button class="calc-btn op" onclick="calc('*')">x</button>
+        <button class="calc-btn" onclick="calc('4')">4</button>
+        <button class="calc-btn" onclick="calc('5')">5</button>
+        <button class="calc-btn" onclick="calc('6')">6</button>
+        <button class="calc-btn op" onclick="calc('-')">-</button>
+        <button class="calc-btn" onclick="calc('1')">1</button>
+        <button class="calc-btn" onclick="calc('2')">2</button>
+        <button class="calc-btn" onclick="calc('3')">3</button>
+        <button class="calc-btn op" onclick="calc('+')">+</button>
+        <button class="calc-btn" onclick="calc('0')" style="grid-column: span 2;">0</button>
+        <button class="calc-btn" onclick="calc('.')">.</button>
+        <button class="calc-btn op" style="background:var(--neon-main); color:#000;" onclick="calc('=')">=</button>
+      </div>
+      <button class="btn btn-sub" style="margin-top:15px;" onclick="nav('scr-menu')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-quiz">
+    <div class="card">
+      <h3>🧠 BRAIN QUIZ</h3>
+      <div id="q-box">
+        <p id="q-text" style="margin:25px 0; font-size:1.1rem; min-height:60px;"></p>
+        <div id="q-options" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;"></div>
+      </div>
+      <button class="btn btn-sub" onclick="nav('scr-menu')">SURRENDER</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-network">
+    <div class="card">
+      <h3>🌐 NETWORK SCANNER</h3>
+      <div style="text-align:left; font-size:0.9rem; margin:20px 0; background:rgba(0,0,0,0.3); padding:15px; border-radius:15px; border:1px dashed var(--neon-main);">
+        <p>Your IP: <span id="net-ip" style="color:var(--neon-main);">Tracing...</span></p>
+        <p>Provider: <span id="net-isp" style="color:var(--neon-main);">Searching...</span></p>
+        <p>Location: <span id="net-loc" style="color:var(--neon-main);">Locating...</span></p>
+      </div>
+      <button class="btn btn-main" onclick="initNet()">🔄 RE-SCAN</button>
+      <button class="btn btn-sub" onclick="nav('scr-menu')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-terminal">
+    <div class="card">
+      <h3>💻 SYSTEM TERMINAL</h3>
+      <div id="t-box" style="background:#000; height:250px; padding:15px; font-family:'Fira Code'; font-size:0.75rem; text-align:left; overflow-y:auto; color:var(--neon-main); margin-bottom:15px; border-radius:12px; border:1px solid var(--border);" onclick="tTyping()">
+        > JAVAS.OS KERNEL BOOTED...<br>> WAITING FOR COMMAND...<br>
+      </div>
+      <button class="btn btn-sub" onclick="nav('scr-menu')">EXIT</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-arcade">
+    <div class="card">
+      <h3>🕹️ ARCADE HUB</h3>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="nav('scr-snake'); initS();">🐍 Snake Game</div>
+        <div class="menu-tile" onclick="nav('scr-slot'); cekSaldo();">🎰 Slot Gacor</div>
+        <div class="menu-tile" onclick="nav('scr-miner'); cekSaldo();">⛏️ Crypto Miner</div>
+        <div class="menu-tile" onclick="nav('scr-suit'); cekSaldo();">✌️ Suit Kasino</div>
+      </div>
+      <button class="btn btn-sub" onclick="nav('scr-menu')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-snake">
+    <div class="card">
+      <canvas id="s-board" width="260" height="260" style="background:#000; border-radius:15px; border:1px solid var(--border);"></canvas>
+      <div class="d-pad">
+        <div></div><button class="pad-btn" onclick="moveS(0,-1)">▲</button><div></div>
+        <button class="pad-btn" onclick="moveS(-1,0)">◄</button><button class="pad-btn" onclick="moveS(0,1)">▼</button><button class="pad-btn" onclick="moveS(1,0)">►</button>
+      </div>
+      <button class="btn btn-sub" style="margin-top:20px;" onclick="nav('scr-arcade'); clearInterval(sInt);">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-slot">
+    <div class="card">
+      <h3>🎰 SLOT GACOR</h3>
+      <p>Saldo: <span id="slot-saldo" style="color:gold;">0</span></p>
+      <div style="display:flex; gap:10px; justify-content:center; margin:20px 0;">
+        <div id="sl1" style="font-size:3rem; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px;">💎</div>
+        <div id="sl2" style="font-size:3rem; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px;">💎</div>
+        <div id="sl3" style="font-size:3rem; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px;">💎</div>
+      </div>
+      <button class="btn btn-main" onclick="spinSlot()">SPIN (-100)</button>
+      <button class="btn btn-sub" onclick="nav('scr-arcade')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-miner">
+    <div class="card">
+      <h3>⛏️ CRYPTO MINER</h3>
+      <p>Koin: <span id="miner-saldo" style="color:var(--neon-main);">0</span></p>
+      <div id="miner-btn" style="font-size:6rem; margin:30px 0; cursor:pointer; user-select:none;" onclick="mine()">💻</div>
+      <p style="font-size:0.7rem; color:var(--muted);">TAP LAYTOP UNTUK NAMBANG!</p>
+      <button class="btn btn-sub" style="margin-top:20px;" onclick="nav('scr-arcade')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-suit">
+    <div class="card">
+      <h3>✌️ SUIT KASINO</h3>
+      <p>Saldo: <span id="suit-saldo">0</span></p>
+      <div id="suit-res" style="font-size:2rem; margin:20px 0;">❔ vs ❔</div>
+      <div class="menu-grid">
+        <button class="btn btn-sub" onclick="suit('Batu')">✊</button>
+        <button class="btn btn-sub" onclick="suit('Gunting')">✌️</button>
+        <button class="btn btn-sub" onclick="suit('Kertas')">🖐️</button>
+      </div>
+      <button class="btn btn-sub" onclick="nav('scr-arcade')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-tiktok">
+    <div class="card">
+      <h3>📥 TIKTOK DOWNLOADER</h3>
+      <input type="text" id="tk-url" placeholder="Paste Link TikTok...">
+      <button class="btn btn-main" id="tk-btn" onclick="dlT()">GET VIDEO</button>
+      <div id="tk-res" style="display:none; margin-top:15px;">
+        <button class="btn btn-main" style="background:var(--accent-success); color:#000;" id="tk-dl">DOWNLOAD NO WM</button>
+      </div>
+      <button class="btn btn-sub" style="margin-top:15px;" onclick="nav('scr-menu')">BACK</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-vip">
+    <div class="card">
+      <h3 style="color:gold;">👑 VIP LOUNGE</h3>
+      <p>Koin Sultan: <span id="vip-saldo">0</span></p>
+      <div id="vip-ctrl" style="display:none; margin-top:20px;">
+        <input type="text" id="msg-input" placeholder="Pesan untuk seluruh Agent...">
+        <button class="btn btn-main" style="background:gold;" onclick="sendNews()">PUBLISH BROADCAST</button>
+      </div>
+      <div id="vip-lock" style="margin:20px 0; color:var(--accent-fail);">🔒 AREA TERKUNCI! HUBUNGI ADMIN.</div>
+      <button class="btn btn-sub" onclick="nav('scr-menu')">BACK</button>
+    </div>
+  </div>
+</div>
+<script>
+  // --- 🔥 CORE SYSTEM & FIREBASE 🔥 ---
+  const firebaseConfig = { 
+    apiKey: "AIzaSyA1m4SsoXyDNcAoCVJld4yheit7zT7o8gc", 
+    authDomain: "javasapps.firebaseapp.com", 
+    projectId: "javasapps", 
+    storageBucket: "javasapps.firebasestorage.app", 
+    messagingSenderId: "487134835206", 
+    appId: "1:487134835206:web:9fb9b83532583cb3650987" 
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let aU = "", koin = 0, role = "MEMBER";
+
+  // --- 🚀 SPLASH SCREEN ---
+  window.onload = () => {
+    let w = 0;
+    let i = setInterval(() => {
+      w += Math.random() * 25;
+      document.getElementById('load-bar').style.width = w + "%";
+      if(w >= 100) {
+        clearInterval(i);
+        setTimeout(() => {
+          document.getElementById('splash-screen').style.display = 'none';
+          document.getElementById('scr-login').classList.add('active');
+        }, 500);
+      }
+    }, 150);
+  };
+
+  // --- 🔐 AUTH SYSTEM ---
+  function sReg() {
+    let u = document.getElementById('u').value.toLowerCase().trim();
+    let p = document.getElementById('p').value.trim();
+    if(!u || !p) return alert("Data kosong cok!");
+    db.ref('users/' + u).once('value').then(s => {
+      if(s.exists()) alert("Username udah dipake!");
+      else {
+        db.ref('users/' + u).set({ password: p, koin: 5000, role: "MEMBER" });
+        alert("Sukses Daftar! Silakan Login.");
+      }
+    });
+  }
+
+  function sLogin() {
+    let u = document.getElementById('u').value.toLowerCase().trim();
+    let p = document.getElementById('p').value.trim();
+    db.ref('users/' + u).once('value').then(s => {
+      if(s.exists() && s.val().password === p) {
+        aU = u; koin = s.val().koin; role = s.val().role || "MEMBER";
+        document.getElementById('u-disp').innerText = u;
+        document.getElementById('r-disp').innerText = role;
+        if(role === "VIP") {
+          document.getElementById('vip-ctrl').style.display = "block";
+          document.getElementById('vip-lock').style.display = "none";
+        }
+        nav('scr-menu');
+      } else alert("Username/Password salah!");
+    });
+  }
+
+  // --- 🤖 AI ENGINE (POLLINATIONS AI - NO BLOCK) ---
+  async function askAI() {
+    const inp = document.getElementById('ai-in');
+    const box = document.getElementById('chat');
+    const btn = document.getElementById('ai-btn');
+    const q = inp.value.trim();
+    if(!q) return;
+
+    box.innerHTML += `<div class="ai-msg user-m">${q}</div>`;
+    inp.value = ""; btn.disabled = true; box.scrollTop = box.scrollHeight;
+
+    const bId = "b-" + Date.now();
+    box.innerHTML += `<div id="${bId}" class="ai-msg bot-m">Berpikir... ⏳</div>`;
+
+    try {
+      const r = await fetch(`https://text.pollinations.ai/${encodeURIComponent(q + " (jawab pakai bahasa indonesia yang gaul dan santai)")}`);
+      const t = await r.text();
+      document.getElementById(bId).innerText = t || "Pusing gue bos, nanya hal lain aja!";
+    } catch (e) {
+      document.getElementById(bId).innerText = "Koneksi mampet cok! Coba lagi.";
+    } finally {
+      btn.disabled = false; box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  // --- 🧮 CALCULATOR ENGINE (FIXED) ---
+  let cVal = "0";
+  function calc(act) {
+    const d = document.getElementById('calc-display');
+    if(act === 'C') cVal = "0";
+    else if(act === 'DEL') cVal = cVal.length > 1 ? cVal.slice(0, -1) : "0";
+    else if(act === '=') {
+      try { 
+        // Mengganti 'x' dengan '*' biar bisa dihitung program
+        let equation = cVal.replace(/x/g, '*');
+        cVal = eval(equation).toString(); 
+      } 
+      catch (e) { cVal = "Error"; }
+    } else {
+      if(cVal === "0" || cVal === "Error") cVal = act;
+      else cVal += act;
+    }
+    d.innerText = cVal;
+  }
+
+  // --- 🧠 QUIZ ENGINE ---
+  const dbQ = [
+    {q:"5 + 5 x 2 = ?", a:["20","15","10"], b:1},
+    {q:"Ibukota Indonesia sekarang?", a:["Jakarta","IKN","Bali"], b:0},
+    {q:"Hewan tercepat di dunia?", a:["Singa","Cheetah","Elang"], b:1},
+    {q:"Simbol kimia Air?", a:["CO2","O2","H2O"], b:2}
+  ];
+  let qI = 0;
+  function startQuiz() { qI = 0; nav('scr-quiz'); renderQ(); }
+  function renderQ() {
+    if(qI >= dbQ.length) { 
+      alert("KUIS SELESAI!"); 
+      koin += 500; updateDB(); return nav('scr-menu'); 
+    }
+    const q = dbQ[qI];
+    document.getElementById('q-text').innerText = q.q;
+    document.getElementById('q-options').innerHTML = q.a.map((o, i) => 
+      `<button class="btn btn-sub" onclick="ansQ(${i}, ${q.b})">${o}</button>`
+    ).join('');
+  }
+  function ansQ(i, b) {
+    if(i === b) alert("Bener! 🔥"); else alert("Salah Cok! 💀");
+    qI++; renderQ();
+  }
+
+  // --- 🌐 TOOLS ---
+  function initNet() {
+    fetch('https://ipwho.is/').then(r=>r.json()).then(d => {
+      document.getElementById('net-ip').innerText = d.ip;
+      document.getElementById('net-isp').innerText = d.connection.isp;
+      document.getElementById('net-loc').innerText = d.city + ", " + d.country;
+    });
+  }
+  function tTyping() {
+    let b = document.getElementById('t-box');
+    b.innerHTML += "> ACCESSING MAIN FRAME... OK<br>> BYPASSING FIREWALL... DONE<br>";
+    b.scrollTop = b.scrollHeight;
+  }
+  async function dlT() {
+    let u = document.getElementById('tk-url').value;
+    let b = document.getElementById('tk-btn');
+    if(!u) return;
+    b.innerText = "WAIT...";
+    const r = await fetch(`https://www.tikwm.com/api/?url=${u}`);
+    const d = await r.json();
+    if(d.code === 0) {
+      document.getElementById('tk-res').style.display = "block";
+      document.getElementById('tk-dl').onclick = () => window.open(d.data.play, "_blank");
+    } else alert("Link gak valid!");
+    b.innerText = "GET VIDEO";
+  }
+
+  // --- 🎰 GAMES ---
+  function spinSlot() {
+    if(koin < 100) return alert("Koin abis!");
+    koin -= 100;
+    const items = ['💎','🍒','💀','⭐','🍀'];
+    let r1 = items[Math.floor(Math.random()*5)], r2 = items[Math.floor(Math.random()*5)], r3 = items[Math.floor(Math.random()*5)];
+    document.getElementById('sl1').innerText = r1;
+    document.getElementById('sl2').innerText = r2;
+    document.getElementById('sl3').innerText = r3;
+    if(r1 === r2 && r2 === r3) {
+      koin += 2000; alert("JACKPOT ANJAY! +2000");
+    }
+    updateDB(); cekSaldo();
+  }
+  function mine() {
+    koin += (role === "VIP" ? 10 : 1);
+    document.getElementById('miner-saldo').innerText = koin;
+    updateDB();
+  }
+  function suit(p) {
+    if(koin < 50) return; koin -= 50;
+    let bot = ['Batu','Gunting','Kertas'][Math.floor(Math.random()*3)];
+    document.getElementById('suit-res').innerText = p + " vs " + bot;
+    if(p === bot) koin += 50;
+    else if((p==='Batu'&&bot==='Gunting')||(p==='Gunting'&&bot==='Kertas')||(p==='Kertas'&&bot==='Batu')) koin += 100;
+    updateDB(); cekSaldo();
+  }
+
+  // --- 🐍 SNAKE ---
+  let cvs=document.getElementById('s-board'), ctx=cvs.getContext('2d'), snk, fd, sDx, sDy, sInt;
+  function initS(){ snk=[{x:10,y:10}]; fd={x:5,y:5}; sDx=0; sDy=0; clearInterval(sInt); sInt=setInterval(drwS,150); }
+  function moveS(x,y){ sDx=x; sDy=y; }
+  function drwS(){
+    if(sDx==0 && sDy==0) return;
+    let h = {x: snk[0].x + sDx, y: snk[0].y + sDy};
+    if(role==="VIP"){ if(h.x<0)h.x=19; if(h.x>19)h.x=0; if(h.y<0)h.y=19; if(h.y>19)h.y=0; }
+    else if(h.x<0||h.x>19||h.y<0||h.y>19) return clearInterval(sInt);
+    snk.unshift(h);
+    if(h.x==fd.x && h.y==fd.y) fd={x:Math.floor(Math.random()*20), y:Math.floor(Math.random()*20)}; else snk.pop();
+    ctx.clearRect(0,0,260,260); ctx.fillStyle="red"; ctx.fillRect(fd.x*13,fd.y*13,12,12);
+    ctx.fillStyle=(role==="VIP"?"gold":"cyan"); snk.forEach(p=>ctx.fillRect(p.x*13,p.y*13,12,12));
+  }
+
+  // --- ⚙️ UTILS ---
+  function nav(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function updateDB() { db.ref('users/' + aU).update({ koin: koin }); }
+  function cekSaldo() {
+    db.ref('users/' + aU + '/koin').once('value').then(s => {
+      koin = s.val();
+      document.querySelectorAll('[id$="-saldo"]').forEach(el => el.innerText = koin);
+    });
+  }
+  setInterval(() => {
+    document.getElementById('clock').innerText = new Date().toLocaleTimeString('id-ID');
+  }, 1000);
+
+  // Broadcaster Sultan
+  db.ref('announcement').on('value', s => {
+    let t = s.val() || "WELCOME TO JAVAS ELITE OS v8.7";
+  });
+  function sendNews() {
+    let m = document.getElementById('msg-input').value;
+    if(!m) return;
+    db.ref('announcement').set(`👑 ${aU.toUpperCase()}: ${m}`);
+    document.getElementById('msg-input').value = "";
+    alert("Pesan Terkirim!");
+  }
+</script>
+</body>
+</html>
